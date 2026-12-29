@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import api from "../services/api";
 
 const AuthContext = createContext(null);
@@ -7,61 +7,40 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Check if user is logged in on mount
-  useEffect(() => {
-    async function loadUser() {
-      const token = localStorage.getItem("token");
-      if (token) {
-        try {
-          const response = await api.get("/auth/me");
-          if (response.data?.success) {
-            setUser(response.data.user);
-          } else {
-            localStorage.removeItem("token");
-          }
-        } catch (error) {
-          console.error("Failed to restore session:", error);
+  const loadUser = useCallback(async () => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      try {
+        const response = await api.get("/auth/me");
+        if (response.data?.success) {
+          setUser(response.data.user);
+        } else {
           localStorage.removeItem("token");
+          setUser(null);
         }
+      } catch (error) {
+        console.error("Failed to restore session:", error);
+        localStorage.removeItem("token");
+        setUser(null);
       }
-      setLoading(false);
+    } else {
+      setUser(null);
     }
-    loadUser();
+    setLoading(false);
   }, []);
 
-  const login = async (email, password) => {
-    try {
-      const response = await api.post("/auth/login", { email, password });
-      if (response.data?.success) {
-        localStorage.setItem("token", response.data.token);
-        setUser(response.data.user);
-        return { success: true };
-      }
-      return { success: false, message: response.data?.message || "Login failed" };
-    } catch (error) {
-      console.error("Login error:", error);
-      return {
-        success: false,
-        message: error.response?.data?.message || "Invalid email or password"
-      };
-    }
-  };
+  useEffect(() => {
+    loadUser();
+  }, [loadUser]);
 
-  const signup = async (name, email, password) => {
-    try {
-      const response = await api.post("/auth/signup", { name, email, password });
-      if (response.status === 201 || response.data?.success) {
-        return { success: true };
-      }
-      return { success: false, message: response.data?.message || "Signup failed" };
-    } catch (error) {
-      console.error("Signup error:", error);
-      return {
-        success: false,
-        message: error.response?.data?.message || "Failed to sign up. Try a different email."
-      };
-    }
-  };
+  const loginWithToken = useCallback(
+    async (token) => {
+      localStorage.setItem("token", token);
+      setLoading(true);
+      await loadUser();
+    },
+    [loadUser]
+  );
 
   const logout = () => {
     localStorage.removeItem("token");
@@ -69,7 +48,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, loading, loginWithToken, logout }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,218 +1,47 @@
-import { useState } from "react";
-import { Link, useNavigate, Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { Cpu, Mail, Lock, Loader2, ArrowRight } from "lucide-react";
-import toast from "react-hot-toast";
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1";
 
 export default function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const { login, user } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
 
-  // Redirect if already logged in
   if (user) {
     return <Navigate to="/" replace />;
   }
 
-  async function handleSubmit(e) {
-    e.preventDefault();
-    if (!email || !password) {
-      toast.error("Please fill in all fields");
-      return;
-    }
-
-    setLoading(true);
-    const result = await login(email, password);
-    setLoading(false);
-
-    if (result.success) {
-      toast.success("Successfully logged in!");
-      navigate("/", { replace: true });
-    } else {
-      toast.error(result.message || "Invalid credentials");
-    }
-  }
+  const handleGithubLogin = () => {
+    window.location.href = `${API_URL}/auth/github`;
+  };
 
   return (
-    <div className="min-h-screen bg-[#030303] text-[#f4f4f5] flex flex-col items-center justify-center font-sans antialiased relative overflow-hidden px-4">
-      
-      {/* Background Mesh and Glows */}
-      <div className="absolute inset-0 -z-10 overflow-hidden bg-grid-pattern pointer-events-none">
-        {/* Glowing orb behind the card */}
-        <div className="
-          absolute
-          top-1/2
-          left-1/2
-          -translate-x-1/2
-          -translate-y-1/2
-          w-[600px]
-          h-[600px]
-          bg-indigo-500/5
-          blur-[120px]
-          rounded-full
-          animate-pulse
-        " />
-      </div>
-
-      {/* Main Container */}
-      <div className="w-full max-w-md space-y-8">
-        
-        {/* Brand Header */}
-        <div className="text-center">
-          <Link to="/welcome" className="inline-flex items-center gap-2.5 group">
-            <img 
-              src="/logo.png" 
-              alt="FlowForge Logo" 
-              className="h-12 w-auto group-hover:scale-[1.02] transition duration-300" 
-            />
+    <div className="min-h-screen bg-[#141415] text-[#ededed] flex flex-col items-center justify-center px-4">
+      <div className="w-full max-w-sm space-y-6">
+        <div className="space-y-2 text-center">
+          <Link to="/welcome" className="inline-block text-[16px] font-semibold text-[#ededed] tracking-tight">
+            FlowForge
           </Link>
-          <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-white">
-            Welcome back
-          </h2>
-          <p className="mt-1.5 text-zinc-400 text-sm">
-            Sign in to manage your deployment workflows
+          <h1 className="text-2xl font-semibold tracking-tight text-white">
+            Sign in
+          </h1>
+          <p className="text-sm text-[#a1a1a6]">
+            Connect with GitHub to import and deploy your repositories
           </p>
         </div>
 
-        {/* Login Card */}
-        <div className="glass-panel p-8 rounded-2xl shadow-xl">
-          <form onSubmit={handleSubmit} className="space-y-5">
-            
-            {/* Email Field */}
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">
-                Email Address
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
-                  <Mail className="h-4 w-4" />
-                </div>
-                <input
-                  type="email"
-                  placeholder="name@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="
-                    w-full
-                    bg-zinc-950/60
-                    focus:bg-zinc-950
-                    border
-                    border-zinc-800
-                    focus:border-indigo-500/50
-                    rounded-xl
-                    pl-11
-                    pr-4
-                    py-3
-                    text-zinc-200
-                    placeholder-zinc-600
-                    text-sm
-                    outline-none
-                    transition-all
-                    duration-200
-                  "
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Password Field */}
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">
-                Password
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
-                  <Lock className="h-4 w-4" />
-                </div>
-                <input
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="
-                    w-full
-                    bg-zinc-950/60
-                    focus:bg-zinc-950
-                    border
-                    border-zinc-800
-                    focus:border-indigo-500/50
-                    rounded-xl
-                    pl-11
-                    pr-4
-                    py-3
-                    text-zinc-200
-                    placeholder-zinc-600
-                    text-sm
-                    outline-none
-                    transition-all
-                    duration-200
-                  "
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="
-                w-full
-                mt-2
-                px-5
-                py-3
-                rounded-xl
-                bg-indigo-650
-                hover:bg-indigo-500
-                active:bg-indigo-700
-                disabled:bg-indigo-850/40
-                disabled:text-zinc-500
-                text-white
-                text-sm
-                font-semibold
-                shadow-lg
-                shadow-indigo-500/10
-                hover:shadow-indigo-500/20
-                flex
-                items-center
-                justify-center
-                gap-2
-                transition-all
-                duration-200
-                cursor-pointer
-                disabled:cursor-not-allowed
-              "
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Signing in...
-                </>
-              ) : (
-                <>
-                  Sign In
-                  <ArrowRight className="h-4 w-4" />
-                </>
-              )}
-            </button>
-          </form>
-        </div>
-
-        {/* Footer Links */}
-        <div className="text-center text-sm text-zinc-400">
-          Don&apos;t have an account?{" "}
-          <Link
-            to="/signup"
-            className="font-medium text-indigo-400 hover:text-indigo-300 transition duration-200"
+        <div className="rounded-xl border border-[rgba(237,237,237,0.08)] bg-[#19191b] p-6">
+          <button
+            type="button"
+            onClick={handleGithubLogin}
+            className="w-full h-10 px-4 rounded-lg bg-[#ededed] hover:bg-white text-[#141415] text-sm font-medium flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
           >
-            Create one for free
-          </Link>
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.14 0 .31.21.68.8.56A11.52 11.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+            </svg>
+            Continue with GitHub
+          </button>
         </div>
-
       </div>
-
     </div>
   );
 }

@@ -47,8 +47,8 @@ function SVGAreaChart({ data, valueKey, label, color, unit = "%" }) {
   }
 
   const gradId = `grad-${valueKey}`;
-  const strokeColor = color === "indigo" ? "#6366f1" : "#f43f5e";
-  const stopColor = color === "indigo" ? "rgba(99,102,241,0.2)" : "rgba(244,63,94,0.2)";
+  const strokeColor = color === "indigo" ? "#C6F432" : "#FFFFFF";
+  const stopColor = color === "indigo" ? "rgba(198,244,50,0.2)" : "rgba(255,255,255,0.12)";
 
   const rawLatest = data[data.length - 1][valueKey];
   const latestVal = parseFloat(rawLatest);
@@ -57,7 +57,7 @@ function SVGAreaChart({ data, valueKey, label, color, unit = "%" }) {
     <div className="bg-zinc-950/30 border border-zinc-900/80 p-5 rounded-2xl relative flex-1">
       <div className="flex justify-between items-baseline mb-3">
         <span className="text-xs font-semibold text-zinc-400">{label}</span>
-        <span className={`text-sm font-extrabold ${color === "indigo" ? "text-indigo-400" : "text-rose-450"}`}>
+        <span className={`text-sm font-extrabold ${color === "indigo" ? "text-indigo-400" : "text-white"}`}>
           {!isNaN(latestVal) ? latestVal.toFixed(1) : "0.0"}{unit}
         </span>
       </div>

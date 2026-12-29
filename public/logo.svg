@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 25 625 150" width="167" height="40">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="180" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E8FB9A"/>
+      <stop offset="1" stop-color="#C6F432"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#g)" stroke-width="19" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M45 100C62 100 75 115 90 130S118 160 138 160C155 160 168 147 168 130S155 100 138 100C118 100 105 115 90 130S62 160 45 160C28 160 14 147 14 130S28 100 45 100Z"/>
+    <path d="M45 100C40 74 62 58 80 66C85 48 97 39 113 39C136 39 148 65 140 100"/>
+  </g>
+  <g font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif">
+    <text x="228" y="112" font-size="90" fill="#FFFFFF" textLength="388" lengthAdjust="spacingAndGlyphs"><tspan font-weight="300">Flow</tspan><tspan font-weight="800">Forge</tspan></text>
+    <text x="231" y="150" font-size="24" fill="#A8A8AE" textLength="280" lengthAdjust="spacing">DEPLOYMENT PLATFORM</text>
+  </g>
+</svg>

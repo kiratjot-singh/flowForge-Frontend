@@ -1,51 +1,32 @@
-import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
+import { LayoutGrid } from "lucide-react";
+import { Link } from "react-router-dom";
 
-export default function MainLayout({
-  children
-}) {
+export default function MainLayout({ children, counts, search, onSearchChange, breadcrumb = "Overview" }) {
   return (
-    <div className="min-h-screen text-[#f4f4f5] flex flex-col font-sans antialiased">
-      
-      {/* Dynamic Background Mesh & Glows */}
-      <div className="fixed inset-0 -z-10 overflow-hidden bg-grid-pattern pointer-events-none">
-        {/* Top Center Indigo Glow */}
-        <div className="
-          absolute
-          top-[-10%]
-          left-1/2
-          -translate-x-1/2
-          w-[1000px]
-          h-[600px]
-          bg-gradient-to-b from-indigo-500/12 to-cyan-500/5
-          blur-[130px]
-          rounded-full
-          pulse-glow-effect
-        " />
-        
-        {/* Bottom Right Emerald Glow */}
-        <div className="
-          absolute
-          bottom-[-10%]
-          right-[-10%]
-          w-[600px]
-          h-[600px]
-          bg-emerald-500/8
-          blur-[150px]
-          rounded-full
-        " />
-      </div>
+    <div className="min-h-screen bg-[#141415] text-[#ededed] flex font-sans antialiased">
+      <Sidebar counts={counts} search={search} onSearchChange={onSearchChange} />
 
-      <Navbar />
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Quiet top breadcrumb bar */}
+        <header className="h-14 shrink-0 px-6 md:px-8 border-b border-[rgba(237,237,237,0.06)] bg-[#141415]/90 backdrop-blur-sm sticky top-0 z-40 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-sm text-[#ededed]">
+            <LayoutGrid className="h-4 w-4 text-[#85858b] stroke-[1.5]" />
+            <span>{breadcrumb}</span>
+          </div>
 
-      <div className="flex flex-1 max-w-[1600px] w-full mx-auto relative">
-        <Sidebar />
-        
-        <main className="flex-1 p-6 md:p-8 overflow-y-auto min-w-0 transition-all duration-300">
-          {children}
+          <Link
+            to="/deploy"
+            className="h-8 px-3 rounded-lg bg-[#ededed] hover:bg-white text-[#141415] text-xs font-medium inline-flex items-center transition-colors"
+          >
+            New project
+          </Link>
+        </header>
+
+        <main className="flex-1 min-w-0 px-6 py-8 md:px-8">
+          <div className="max-w-5xl">{children}</div>
         </main>
       </div>
-
     </div>
   );
 }

@@ -1,10 +1,15 @@
-import { History, GitBranch, CheckCircle2, XCircle, Loader2, Clock } from "lucide-react";
+import { GitBranch } from "lucide-react";
 import { Link } from "react-router-dom";
 
-export default function ActivityFeed({
-  deployments
-}) {
-  const recent = deployments.slice(0, 5);
+const STATUS_DOT = {
+  SUCCESS: "bg-[#4cc38a]",
+  FAILED: "bg-[#e5484d]",
+  RUNNING: "bg-[#5b9cf6]",
+  PENDING: "bg-[#e5a044]"
+};
+
+export default function ActivityFeed({ deployments = [] }) {
+  const recent = deployments.slice(0, 6);
 
   const getRepoName = (url) => {
     if (!url) return "unknown";
@@ -17,80 +22,50 @@ export default function ActivityFeed({
     }
   };
 
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case "SUCCESS":
-        return <CheckCircle2 className="h-4 w-4 text-emerald-400" />;
-      case "FAILED":
-        return <XCircle className="h-4 w-4 text-rose-400" />;
-      case "RUNNING":
-        return <Loader2 className="h-4 w-4 text-sky-400 animate-spin" />;
-      default:
-        return <Clock className="h-4 w-4 text-amber-400" />;
-    }
-  };
-
   const formattedDate = (dateString) => {
     if (!dateString) return "";
-    const date = new Date(dateString);
-    return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    return new Date(dateString).toLocaleTimeString(undefined, {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
   };
 
   return (
-    <div
-      className="
-        glass-panel
-        p-5
-        h-fit
-      "
-    >
-      <div className="flex items-center gap-2 mb-6">
-        <History className="h-4 w-4 text-indigo-400" />
-        <h2 className="font-bold text-base text-zinc-100 tracking-tight">
-          Recent Activity
-        </h2>
+    <div className="rounded-xl border border-[rgba(237,237,237,0.08)] bg-[#19191b] p-5">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-sm font-medium text-[#ededed]">Recent deployments</h2>
+        <span className="text-xs font-mono text-[#85858b] tabular-nums">{recent.length}</span>
       </div>
 
       {recent.length === 0 ? (
-        <p className="text-sm text-zinc-500 text-center py-6">
-          No activity recorded.
-        </p>
+        <p className="text-sm text-[#85858b] py-6 text-center">No deployments yet</p>
       ) : (
-        <div className="relative pl-6 space-y-6 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[2px] before:bg-zinc-800">
+        <div className="divide-y divide-[rgba(237,237,237,0.06)]">
           {recent.map((deployment) => (
-            <div
+            <Link
               key={deployment.id}
-              className="relative group/item"
+              to={`/deployments/${deployment.id}`}
+              className="py-3 flex items-center justify-between gap-4 hover:bg-[#232325]/50 -mx-2 px-2 rounded-md transition-colors"
             >
-              {/* Timeline status indicator dot */}
-              <div className="absolute left-[-21px] top-1 bg-zinc-950 p-0.5 rounded-full z-10">
-                {getStatusIcon(deployment.status)}
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <div className="flex justify-between items-start gap-4">
-                  <Link 
-                    to={`/deployments/${deployment.id}`}
-                    className="font-semibold text-sm text-zinc-200 hover:text-indigo-400 hover:underline transition truncate"
-                  >
-                    Deploy #{deployment.id.slice(0, 8)}
-                  </Link>
-                  <span className="text-[10px] text-zinc-500 font-mono tracking-wider shrink-0 mt-0.5">
-                    {formattedDate(deployment.created_at)}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 text-xs text-zinc-400">
-                  <span className="font-medium truncate text-zinc-300">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className={`h-2 w-2 rounded-full shrink-0 ${STATUS_DOT[deployment.status] || STATUS_DOT.PENDING}`} />
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-[#ededed] truncate">
                     {getRepoName(deployment.repo_url)}
-                  </span>
-                  <span className="flex items-center gap-0.5 text-zinc-500 font-mono">
-                    <GitBranch className="h-3 w-3" />
+                  </p>
+                  <p className="text-xs font-mono text-[#85858b] inline-flex items-center gap-1">
+                    <GitBranch className="h-3 w-3 stroke-[1.5]" />
                     {deployment.branch || "main"}
-                  </span>
+                    <span>·</span>
+                    #{deployment.id.slice(0, 7)}
+                  </p>
                 </div>
               </div>
-            </div>
+
+              <span className="text-xs font-mono text-[#85858b] tabular-nums shrink-0">
+                {formattedDate(deployment.created_at)}
+              </span>
+            </Link>
           ))}
         </div>
       )}

@@ -1,239 +1,279 @@
+import { useEffect, useRef, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { Cpu, Terminal, Zap, Shield, ArrowRight } from "lucide-react";
+
+function Reveal({ children, delay = 0, className = "" }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.3, rootMargin: "0px 0px -100px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      style={{
+        transitionDuration: "1100ms",
+        transitionDelay: `${delay}ms`,
+        transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)"
+      }}
+      className={`transition-[opacity,transform] motion-reduce:transition-none ${
+        visible ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-12 scale-[0.97]"
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+const GLYPH_ROWS = [
+  "0101100100101110010100110110101001011010",
+  "1010011011010010110110010011010110100101",
+  "0011010100101101011001011010011010110010",
+  "1100101101010010100110100101101001011011",
+  "0110100110101101001011011010010110100110",
+  "1001011001010010110100100110101101001101",
+  "0101101010011011010010110101001011010010",
+  "1010010101100100101101001010110100101101",
+  "0011011010010110100110101100100110101001",
+  "1100100101101001011001010011011001010110",
+  "0110101100101101001011011001010110101001",
+  "1001010011010010110100100110101001011010"
+];
 
 export default function Welcome() {
   const { user } = useAuth();
-
-  // Redirect to dashboard if user is already authenticated
-  if (user) {
-    return <Navigate to="/" replace />;
-  }
+  if (user) return <Navigate to="/" replace />;
 
   return (
-    <div className="min-h-screen bg-[#030303] text-[#f4f4f5] flex flex-col font-sans antialiased relative overflow-hidden">
-      
-      {/* Background Mesh and Glows */}
-      <div className="absolute inset-0 -z-10 overflow-hidden bg-grid-pattern pointer-events-none">
-        {/* Top Center Violet Glow */}
-        <div className="
-          absolute
-          top-[-15%]
-          left-1/2
-          -translate-x-1/2
-          w-[1000px]
-          h-[600px]
-          bg-gradient-to-b from-indigo-500/10 to-violet-500/5
-          blur-[135px]
-          rounded-full
-          animate-pulse
-        " style={{ animationDuration: "8s" }} />
-
-        {/* Bottom Left Fuchsia Glow */}
-        <div className="
-          absolute
-          bottom-[-10%]
-          left-[-5%]
-          w-[500px]
-          h-[500px]
-          bg-fuchsia-500/5
-          blur-[140px]
-          rounded-full
-        " />
-      </div>
-
-      {/* Navbar */}
-      <header className="w-full max-w-[1400px] mx-auto px-6 md:px-8 h-20 flex items-center justify-between z-10">
-        <div className="flex items-center gap-2.5 group">
-          <img 
-            src="/logo.png" 
-            alt="FlowForge Logo" 
-            className="h-10 w-auto group-hover:scale-[1.02] transition duration-300" 
-          />
+    <div className="min-h-screen bg-[#0c0c0e] text-[#ededed] flex flex-col overflow-x-hidden">
+      {/* Quiet Top Nav (Image 3 style) */}
+      <header className="h-16 px-6 md:px-10 max-w-6xl w-full mx-auto flex items-center justify-between">
+        <div className="flex items-center gap-8">
+          <Link to="/welcome" className="flex items-center gap-2.5 text-[15px] font-semibold text-[#ededed] tracking-tight">
+            <span className="h-5 w-5 rounded-[5px] bg-[#ededed] text-[#0c0c0e] inline-flex items-center justify-center text-[11px] font-semibold">
+              F
+            </span>
+            FlowForge
+          </Link>
+          <nav className="hidden md:flex items-center gap-6 text-sm text-[#a1a1a6]">
+            <a href="#workflow" className="hover:text-[#ededed] transition-colors">Workflow</a>
+            <a href="#features" className="hover:text-[#ededed] transition-colors">Features</a>
+            <a href="#preview" className="hover:text-[#ededed] transition-colors">Preview</a>
+          </nav>
         </div>
 
         <div className="flex items-center gap-4">
-          <Link
-            to="/login"
-            className="text-sm font-semibold text-zinc-400 hover:text-white transition duration-200"
-          >
-            Sign In
+          <Link to="/login" className="text-sm text-[#a1a1a6] hover:text-[#ededed] transition-colors">
+            Sign in
           </Link>
           <Link
-            to="/signup"
-            className="
-              px-4
-              py-2
-              bg-zinc-900/80
-              hover:bg-zinc-800
-              border
-              border-zinc-800
-              hover:border-zinc-700
-              text-zinc-200
-              hover:text-white
-              text-xs
-              font-bold
-              rounded-xl
-              transition-all
-              duration-200
-            "
+            to="/login"
+            className="h-9 px-4 rounded-lg bg-[#ededed] hover:bg-white text-[#141415] text-sm font-medium inline-flex items-center transition-colors"
           >
-            Create Account
+            Get started
           </Link>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col justify-center max-w-[1200px] mx-auto px-6 md:px-8 py-16 md:py-24 z-10 w-full">
-        
-        {/* Hero Section */}
-        <div className="text-center max-w-3xl mx-auto space-y-6">
-          
-          {/* Badge */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-indigo-500/20 bg-indigo-500/5 text-indigo-400 text-xs font-semibold select-none">
-            <Zap className="h-3.5 w-3.5" />
-            Developer-First CI/CD Platform
-          </div>
-
-          <h2 className="text-4xl md:text-6xl font-extrabold tracking-tight text-white leading-tight">
-            Forge Your Code Into{" "}
-            <span className="bg-gradient-to-r from-indigo-400 via-violet-400 to-fuchsia-400 bg-clip-text text-transparent">
-              Seamless Cloud Flows
-            </span>
-          </h2>
-
-          <p className="text-zinc-400 text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
-            The instant-deployment platform for Git repositories. Push code, trigger builds, sandbox run environments, and stream live terminal logs without managing infrastructure.
+      {/* Asymmetric Split Hero (Image 3 composition) */}
+      <section className="max-w-6xl w-full mx-auto px-6 md:px-10 pt-16 md:pt-24 pb-12 grid lg:grid-cols-2 gap-12 items-center">
+        <div className="space-y-6">
+          <h1 className="text-4xl sm:text-5xl md:text-[62px] leading-[1.04] font-medium tracking-[-0.03em] text-[#ededed]">
+            Deployments that
+            <br />
+            build themselves
+          </h1>
+          <p className="text-base md:text-lg leading-relaxed text-[#a1a1a6] max-w-md">
+            Connect a GitHub repository, push to your branch, and watch FlowForge build, run, and monitor it in Docker
           </p>
-
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              to="/signup"
-              className="
-                w-full
-                sm:w-auto
-                inline-flex
-                items-center
-                justify-center
-                gap-2
-                px-7
-                py-3.5
-                bg-indigo-600
-                hover:bg-indigo-500
-                active:bg-indigo-700
-                text-white
-                text-sm
-                font-bold
-                rounded-xl
-                shadow-lg
-                shadow-indigo-500/20
-                hover:shadow-indigo-500/35
-                hover:-translate-y-[1px]
-                transition-all
-                duration-200
-              "
-            >
-              Get Started for Free
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link
               to="/login"
-              className="
-                w-full
-                sm:w-auto
-                inline-flex
-                items-center
-                justify-center
-                gap-2
-                px-7
-                py-3.5
-                bg-zinc-900/60
-                hover:bg-zinc-900/90
-                border
-                border-zinc-850
-                hover:border-zinc-700
-                text-zinc-300
-                hover:text-white
-                text-sm
-                font-bold
-                rounded-xl
-                transition-all
-                duration-200
-              "
+              className="h-11 px-5 rounded-lg bg-[#ededed] hover:bg-white text-[#141415] text-sm font-medium inline-flex items-center transition-colors"
             >
-              Sign In to Console
+              Get started
             </Link>
+            <a
+              href="#preview"
+              className="h-11 px-5 rounded-lg bg-[#19191b] hover:bg-[#232325] border border-[rgba(237,237,237,0.12)] text-[#ededed] text-sm font-medium inline-flex items-center transition-colors"
+            >
+              See dashboard
+            </a>
           </div>
         </div>
 
-        {/* Feature Cards Grid */}
-        <div className="grid md:grid-cols-3 gap-6 mt-20 md:mt-28">
-          
-          {/* Card 1 */}
-          <div className="glass-panel glass-panel-hover p-6 md:p-8 rounded-2xl flex flex-col justify-between">
-            <div>
-              <div className="h-10 w-10 bg-indigo-500/10 border border-indigo-500/20 rounded-xl flex items-center justify-center text-indigo-400 mb-5">
-                <Terminal className="h-5 w-5" />
-              </div>
-              <h3 className="text-lg font-bold text-white">Webhook Integration</h3>
-              <p className="text-zinc-400 text-sm mt-2.5 leading-relaxed">
-                Connect your GitHub repository webhooks and trigger deployments automatically with every git push.
-              </p>
-            </div>
-            <div className="text-xs text-indigo-400 font-semibold mt-6 flex items-center gap-1 select-none">
-              Fully Automated
-            </div>
+        {/* Right Hero Visual: Glyph Matrix + Pinned Green Status Callouts */}
+        <div className="relative h-72 sm:h-80 rounded-2xl overflow-hidden bg-[#0a0d16] border border-[rgba(237,237,237,0.08)] flex items-center justify-center p-6">
+          <div className="font-mono text-[11px] leading-[1.45] tracking-[0.14em] text-[#3554a6]/55 select-none overflow-hidden whitespace-pre">
+            {GLYPH_ROWS.map((row, idx) => (
+              <div key={idx}>{row}</div>
+            ))}
           </div>
 
-          {/* Card 2 */}
-          <div className="glass-panel glass-panel-hover p-6 md:p-8 rounded-2xl flex flex-col justify-between">
-            <div>
-              <div className="h-10 w-10 bg-violet-500/10 border border-violet-500/20 rounded-xl flex items-center justify-center text-violet-400 mb-5">
-                <Zap className="h-5 w-5" />
-              </div>
-              <h3 className="text-lg font-bold text-white">Live Logs Terminal</h3>
-              <p className="text-zinc-400 text-sm mt-2.5 leading-relaxed">
-                Watch build commands compile in real-time. Our custom log system reports container runs directly to your browser.
-              </p>
-            </div>
-            <div className="text-xs text-violet-400 font-semibold mt-6 flex items-center gap-1 select-none">
-              Streaming Console
-            </div>
-          </div>
+          {/* Crisp status shape highlight inside matrix */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "radial-gradient(circle at 60% 45%, rgba(76,195,138,0.16), transparent 48%), linear-gradient(to right, #0c0c0e 0%, transparent 18%, transparent 82%, #0c0c0e 100%)"
+            }}
+          />
 
-          {/* Card 3 */}
-          <div className="glass-panel glass-panel-hover p-6 md:p-8 rounded-2xl flex flex-col justify-between">
-            <div>
-              <div className="h-10 w-10 bg-fuchsia-500/10 border border-fuchsia-500/20 rounded-xl flex items-center justify-center text-fuchsia-400 mb-5">
-                <Shield className="h-5 w-5" />
-              </div>
-              <h3 className="text-lg font-bold text-white">Isolated Sandbox</h3>
-              <p className="text-zinc-400 text-sm mt-2.5 leading-relaxed">
-                Every project is cloned and verified inside an isolated node process. Secure build environments guarantee reliability.
-              </p>
-            </div>
-            <div className="text-xs text-fuchsia-400 font-semibold mt-6 flex items-center gap-1 select-none">
-              Dockerized Builds
-            </div>
-          </div>
-
-        </div>
-
-      </main>
-
-      {/* Footer */}
-      <footer className="w-full max-w-[1400px] mx-auto px-6 md:px-8 py-8 border-t border-zinc-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500 z-10">
-        <div>&copy; {new Date().getFullYear()} FlowForge Cloud Platform. All rights reserved.</div>
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-emerald-500/20 bg-emerald-500/5 text-emerald-400 font-medium">
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+          {/* Pinned callouts mirroring Image 3 */}
+          <span className="absolute top-6 left-8 px-2.5 py-1 rounded bg-[#4cc38a] text-[#0b120e] text-xs font-mono font-medium">
+            git push main
           </span>
-          All Systems Operational
+          <span className="absolute top-16 right-10 px-2.5 py-1 rounded bg-[#4cc38a] text-[#0b120e] text-xs font-mono font-medium">
+            Image built
+          </span>
+          <span className="absolute bottom-20 left-16 px-2.5 py-1 rounded bg-[#4cc38a] text-[#0b120e] text-xs font-mono font-medium">
+            Container healthy
+          </span>
+          <span className="absolute bottom-8 right-12 px-2.5 py-1 rounded bg-[#4cc38a] text-[#0b120e] text-xs font-mono font-medium">
+            200 OK · :3000
+          </span>
         </div>
-      </footer>
+      </section>
 
+      {/* Rising Product Preview Window (Image 3 bottom frame) */}
+      <section id="preview" className="max-w-6xl w-full mx-auto px-6 md:px-10 pt-4 pb-20">
+        <Reveal delay={80}>
+        <div className="rounded-2xl border border-[rgba(237,237,237,0.10)] bg-[#141415] overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.6)]">
+          {/* Fake browser dots */}
+          <div className="h-9 px-4 border-b border-[rgba(237,237,237,0.06)] bg-[#0f0f10] flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#3a3a3f]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#3a3a3f]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#3a3a3f]" />
+          </div>
+
+          <div className="grid md:grid-cols-[200px_1fr] min-h-[280px]">
+            {/* Mini Sidebar */}
+            <div className="hidden md:flex flex-col border-r border-[rgba(237,237,237,0.06)] bg-[#0f0f10] p-4 space-y-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#ededed]">
+                <span className="h-4 w-4 rounded bg-[#ededed] text-[#0f0f10] inline-flex items-center justify-center text-[9px]">F</span>
+                FlowForge
+              </div>
+              <div className="h-7 rounded bg-[#19191b] border border-[rgba(237,237,237,0.08)] px-2.5 flex items-center text-[11px] text-[#85858b]">
+                Search
+              </div>
+              <div className="space-y-1 text-xs">
+                <div className="px-2.5 py-1.5 rounded bg-[#232325] text-[#ededed] font-medium">Overview</div>
+                <div className="px-2.5 py-1.5 text-[#85858b]">Projects</div>
+                <div className="px-2.5 py-1.5 text-[#85858b]">Deployments</div>
+              </div>
+            </div>
+
+            {/* Mini Dashboard Content */}
+            <div className="p-6 space-y-5">
+              <div className="flex items-center justify-between">
+                <p className="text-xl font-medium tracking-tight text-[#ededed]">
+                  December <span className="text-[#85858b]">2026</span>
+                </p>
+                <span className="text-xs font-mono text-[#85858b] border border-[rgba(237,237,237,0.08)] bg-[#19191b] px-2.5 py-1 rounded-md">
+                  Last 7 days
+                </span>
+              </div>
+
+              <div className="grid sm:grid-cols-4 gap-3">
+                <div className="rounded-xl border border-[rgba(237,237,237,0.08)] bg-[#19191b] p-4">
+                  <p className="text-[11px] text-[#85858b]">Healthy</p>
+                  <p className="text-2xl font-medium text-[#ededed] mt-1 tabular-nums">12</p>
+                  <p className="text-[11px] text-[#4cc38a] mt-1">All live</p>
+                </div>
+                <div className="rounded-xl border border-[rgba(237,237,237,0.08)] bg-[#19191b] p-4">
+                  <p className="text-[11px] text-[#85858b]">Failed</p>
+                  <p className="text-2xl font-medium text-[#ededed] mt-1 tabular-nums">01</p>
+                  <p className="text-[11px] text-[#85858b] mt-1">2 fewer vs last week</p>
+                </div>
+                <div className="rounded-xl border border-[rgba(237,237,237,0.08)] bg-[#19191b] p-4">
+                  <p className="text-[11px] text-[#85858b]">Deployments</p>
+                  <p className="text-2xl font-medium text-[#ededed] mt-1 tabular-nums">48</p>
+                  <p className="text-[11px] text-[#4cc38a] mt-1">96% success</p>
+                </div>
+                <div className="rounded-xl border border-[rgba(237,237,237,0.08)] bg-[#19191b] p-4 flex flex-col justify-between">
+                  <p className="text-[11px] text-[#85858b]">Builds</p>
+                  <div className="flex items-end gap-1 h-10 mt-2">
+                    {[28, 42, 35, 58, 48, 72, 65, 92].map((h, i) => (
+                      <span
+                        key={i}
+                        style={{ height: `${h}%` }}
+                        className={`flex-1 rounded-sm ${i === 7 ? "bg-[#e5a044]" : "bg-[#2c2c30]"}`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        </Reveal>
+      </section>
+
+      {/* Workflow & Features */}
+      <section id="workflow" className="max-w-6xl w-full mx-auto px-6 md:px-10 py-16 border-t border-[rgba(237,237,237,0.06)]">
+        <Reveal>
+          <p className="text-xs font-mono text-[#85858b]">How it works</p>
+          <h2 className="text-2xl md:text-3xl font-medium tracking-[-0.02em] text-[#ededed] mt-2">
+            From commit to live container in three steps
+          </h2>
+        </Reveal>
+        <div className="grid md:grid-cols-3 gap-4 mt-8">
+          {[
+            ["01", "Connect", "Sign in with GitHub and import any public or private repository"],
+            ["02", "Build", "FlowForge clones the branch and builds an isolated Docker image"],
+            ["03", "Monitor", "Stream build logs live and track container health checks"]
+          ].map(([step, title, desc], i) => (
+            <Reveal key={step} delay={i * 220}>
+              <div className="rounded-xl border border-[rgba(237,237,237,0.08)] bg-[#19191b] p-6 h-full">
+                <p className="text-xs font-mono text-[#85858b]">{step}</p>
+                <h3 className="text-base font-medium text-[#ededed] mt-3">{title}</h3>
+                <p className="text-sm text-[#a1a1a6] mt-1.5 leading-relaxed">{desc}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <section id="features" className="max-w-6xl w-full mx-auto px-6 md:px-10 py-16 border-t border-[rgba(237,237,237,0.06)]">
+        <Reveal>
+          <p className="text-xs font-mono text-[#85858b]">Features</p>
+        </Reveal>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+          {[
+            ["GitHub webhooks", "Every push to your configured branch starts a fresh build"],
+            ["Private repo cloning", "Encrypted GitHub tokens authenticate builds automatically"],
+            ["Live logs", "Follow every line of build output in the browser"],
+            ["Instant rollbacks", "Redeploy an earlier passing commit in one click"],
+            ["Environment variables", "Encrypted per-project secrets injected at build and runtime"],
+            ["Health metrics", "Track CPU, memory, and restart events per deployment"]
+          ].map(([title, desc], i) => (
+            <Reveal key={title} delay={(i % 3) * 180}>
+              <div className="rounded-xl border border-[rgba(237,237,237,0.08)] bg-[#19191b] p-5 h-full">
+                <h3 className="text-sm font-medium text-[#ededed]">{title}</h3>
+                <p className="text-sm text-[#85858b] mt-1.5 leading-relaxed">{desc}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <footer className="border-t border-[rgba(237,237,237,0.06)] px-6 py-8 text-center text-xs text-[#85858b]">
+        FlowForge · Node.js, PostgreSQL, Redis, Docker
+      </footer>
     </div>
   );
 }

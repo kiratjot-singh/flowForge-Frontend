@@ -6,9 +6,10 @@ import NotFound from "../pages/NotFound";
 import CreateDeployment from "../pages/CreateDeployment";
 import Welcome from "../pages/Welcome";
 import Login from "../pages/Login";
-import Signup from "../pages/Signup";
+import AuthCallback from "../pages/AuthCallback";
 import ProtectedRoute from "../components/ProtectedRoute";
 import ProjectDetails from "../pages/ProjectDetails";
+import ProjectSettings from "../pages/ProjectSettings";
 import HealthMetrics from "../pages/HealthMetrics";
 
 export default function AppRoutes() {
@@ -17,7 +18,7 @@ export default function AppRoutes() {
       {/* Public Routes */}
       <Route path="/welcome" element={<Welcome />} />
       <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<Signup />} />
+      <Route path="/auth/callback" element={<AuthCallback />} />
 
       {/* Protected Routes */}
       <Route
@@ -33,6 +34,14 @@ export default function AppRoutes() {
         element={
           <ProtectedRoute>
             <ProjectDetails />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/projects/:id/settings"
+        element={
+          <ProtectedRoute>
+            <ProjectSettings />
           </ProtectedRoute>
         }
       />
